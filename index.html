@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <title>Redirecting...</title>
+</head>
+<body>
+<script>
+async function run() {
+  const params = new URLSearchParams(window.location.search);
+  let pin = params.get("pin");
+
+  if (!pin) {
+    document.body.innerText = "Missing parcel PIN";
+    return;
+  }
+
+  // normalize PIN to match Ascent API format
+  const normalized = pin.replace(/-/g, "").replace("R1", "RI");
+
+  const url =
+    "https://landinfo.fdlco.wi.gov/Ascent/api/RealEstateTaxParcelService?parcelNum=" +
+    normalized;
+
+  try {
+    const res = await fetch(url);
+    const data = await res.json();
+
+    const record = data?.[0] || data?.Data?.[0] || data;
+    const id = record?.Id || record?.ParcelId;
+
+    if (!id) {
+      document.body.innerText = "Parcel not found";
+      return;
+    }
+
+    window.location.href =
+      "https://landinfo.fdlco.wi.gov/Ascent/PropertyListing/RealEstateTaxParcel#/Details/" +
+      id;
+
+  } catch (e) {
+    document.body.innerText = "Error loading parcel";
+  }
+}
+
+run();
+</script>
+
+Redirecting...
+</body>
+</html>
